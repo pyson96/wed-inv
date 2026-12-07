@@ -59,7 +59,9 @@ body.post-detail-body {
 }
 
 .post-detail-topbar__button:hover {
-  background: rgba(0, 0, 0, .055);
+  color: #000;
+  background: #dedede;
+  border-color: #bdbdbd;
 }
 
 .post-detail-topbar__button svg {
@@ -190,23 +192,167 @@ body.post-detail-body {
   position: relative;
   display: grid;
   width: 100%;
+  height: auto;
   margin: 0;
-  aspect-ratio: var(--media-ratio, 3 / 4);
-  min-height: 15rem;
-  max-height: 78dvh;
-  overflow: hidden;
+  aspect-ratio: var(--media-ratio, 4 / 5);
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
   place-items: center;
   background:
     radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .75), transparent 52%),
     #efede9;
+  touch-action: pan-y;
+  cursor: zoom-in;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+
+.post-stream__media.is-portrait {
+  height: auto;
+  aspect-ratio: var(--media-ratio, 4 / 5);
+}
+
+.post-stream__media.is-landscape {
+  height: auto;
+  aspect-ratio: var(--media-ratio, 4 / 3);
+}
+
+.post-stream__media.is-pinching {
+  z-index: 40;
+  cursor: zoom-out;
 }
 
 .post-stream__media img {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   max-height: 100%;
   object-fit: contain;
+  object-position: center;
+  transform-origin: center center;
+  transition: transform .2s cubic-bezier(.22, .8, .2, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+.post-stream__media.is-pinching img {
+  transition: none;
+}
+
+.post-stream__carousel {
+  position: relative;
+  width: 100%;
+}
+
+.post-stream__carousel-slide {
+  display: none;
+}
+
+.post-stream__carousel-slide.is-active {
+  display: grid;
+}
+
+.post-stream__carousel-status {
+  position: absolute;
+  z-index: 3;
+  top: .8rem;
+  right: .8rem;
+  padding: .3rem .58rem;
+  color: white;
+  background: rgba(15, 15, 15, .52);
+  border-radius: 999px;
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.post-stream__carousel-arrow {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  place-items: center;
+  color: #111;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 50%;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
+  transform: translateY(-50%);
+}
+
+.post-stream__carousel-arrow--prev {
+  left: .7rem;
+}
+
+.post-stream__carousel-arrow--next {
+  right: .7rem;
+}
+
+.post-stream__carousel-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.post-stream__carousel-dots {
+  position: absolute;
+  z-index: 3;
+  bottom: .75rem;
+  left: 50%;
+  display: flex;
+  gap: .28rem;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.post-stream__carousel-dots button {
+  width: .38rem;
+  height: .38rem;
+  padding: 0;
+  background: rgba(255, 255, 255, .52);
+  border: 0;
+  border-radius: 999px;
+}
+
+.post-stream__carousel-dots button.is-active {
+  width: .95rem;
+  background: white;
+}
+
+.post-stream__wedding-info {
+  display: flex;
+  flex-direction: column;
+  gap: .26rem;
+  margin: .9rem 1rem .2rem;
+  padding: .9rem 1rem;
+  background: #f5f3ee;
+  border-left: 3px solid #b76e72;
+}
+
+.post-stream__wedding-info-label {
+  color: #8a837b;
+  font-size: .48rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.post-stream__wedding-info strong {
+  font-size: .79rem;
+  letter-spacing: -.015em;
+}
+
+.post-stream__wedding-info > span:last-child {
+  color: #68625c;
+  font-size: .67rem;
 }
 
 .post-stream__counter {

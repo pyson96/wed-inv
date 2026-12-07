@@ -34,6 +34,7 @@ function getStoredLikes() {
 }
 
 const likedPosts = getStoredLikes();
+const zoomStates = new WeakMap();
 
 window.history.scrollRestoration = "manual";
 
@@ -55,8 +56,61 @@ function escapeHtml(value) {
 function avatarMarkup() {
   return `
     <button class="post-stream__avatar" type="button" data-post-story aria-label="junho.chaebeen 스토리 보기">
-      <img src="./images/KakaoTalk_20261025_205325815.jpg" alt="">
+      <img src="./images/profile-2-1.jpg" alt="">
     </button>
+  `;
+}
+
+function mediaInfo(post, index) {
+  const mediaRatio = post.ratio || mediaRatios[index] || "4 / 5";
+  const [ratioWidth, ratioHeight] = mediaRatio.split("/").map(Number);
+  return {
+    mediaRatio,
+    orientation: ratioHeight > ratioWidth ? "portrait" : "landscape"
+  };
+}
+
+function standardMediaMarkup(post, index, number) {
+  const { mediaRatio, orientation } = mediaInfo(post, index);
+  return `
+    <figure class="post-stream__media is-${orientation}" style="--media-ratio: ${escapeHtml(mediaRatio)}">
+      <img src="${escapeHtml(post.image)}" alt="준호와 채빈의 웨딩사진 ${number}" loading="${number === 1 ? "eager" : "lazy"}" style="${escapeHtml(window.WeddingAdminStore.imageStyle(post.edit))}">
+      <span class="post-stream__counter">${String(number).padStart(2, "0")} / ${String(posts.length).padStart(2, "0")}</span>
+    </figure>
+  `;
+}
+
+function weddingCarouselMarkup() {
+  const first = posts[0] || { image: "", ratio: "4 / 5" };
+  const slides = [
+    { image: first.image, ratio: first.ratio || "4 / 5", alt: "우리의 결혼식 사진 1" },
+    { image: "./images/info-date.png", ratio: "4 / 5", alt: "결혼식 날짜 안내" },
+    { image: "./images/info-venue.png", ratio: "4 / 5", alt: "예식 장소 안내" },
+    { image: "./images/info-invite.png", ratio: "4 / 5", alt: "초대 안내" }
+  ];
+  return `
+    <div class="post-stream__carousel" data-carousel>
+      <div class="post-stream__carousel-slides">
+        ${slides.map((slide, index) => {
+          const { mediaRatio, orientation } = mediaInfo(slide, index);
+          return `
+            <figure class="post-stream__media post-stream__carousel-slide is-${orientation} ${index === 0 ? "is-active" : ""}" data-carousel-slide style="--media-ratio: ${escapeHtml(mediaRatio)}">
+              <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" loading="${index === 0 ? "eager" : "lazy"}" style="${escapeHtml(window.WeddingAdminStore.imageStyle(slide.edit))}">
+            </figure>
+          `;
+        }).join("")}
+      </div>
+      <span class="post-stream__carousel-status" data-carousel-status>1 / ${slides.length}</span>
+      <button class="post-stream__carousel-arrow post-stream__carousel-arrow--prev" type="button" data-carousel-move="-1" aria-label="이전 사진">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button class="post-stream__carousel-arrow post-stream__carousel-arrow--next" type="button" data-carousel-move="1" aria-label="다음 사진">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="post-stream__carousel-dots" aria-label="사진 선택">
+        ${slides.map((_, index) => `<button type="button" class="${index === 0 ? "is-active" : ""}" data-carousel-dot="${index}" aria-label="${index + 1}번째 사진"></button>`).join("")}
+      </div>
+    </div>
   `;
 }
 
@@ -64,12 +118,13 @@ function renderStream() {
   stream.innerHTML = posts.map((post, index) => {
     const number = index + 1;
     const liked = likedPosts.has(index);
+    const caption = index === 0 ? "우리의 결혼식에 초대합니다." : post.caption;
     return `
       <article class="post-stream__post" id="post-${number}" data-stream-post="${index}">
         <header class="post-stream__header">
           ${avatarMarkup()}
           <div class="post-stream__identity">
-            <a href="./feed.html">
+            <a href="./index.html">
               junho.chaebeen
               <svg class="verified" viewBox="0 0 24 24" aria-label="공식 계정" aria-hidden="true">
                 <path d="m12 1.8 2.4 1.8 3 .1 1 2.8 2.3 1.9-1 2.8 1 2.8-2.3 1.9-1 2.8-3 .1L12 22.2l-2.4-1.8-3-.1-1-2.8-2.3-1.9 1-2.8-1-2.8 2.3-1.9 1-2.8 3-.1L12 1.8Z"/>
@@ -83,10 +138,7 @@ function renderStream() {
           </button>
         </header>
 
-        <figure class="post-stream__media" style="--media-ratio: ${mediaRatios[index] || "3 / 4"}">
-          <img src="${escapeHtml(post.image)}" alt="준호와 채빈의 웨딩사진 ${number}" loading="${number === 1 ? "eager" : "lazy"}" style="${escapeHtml(window.WeddingAdminStore.imageStyle(post.edit))}">
-          <span class="post-stream__counter">${String(number).padStart(2, "0")} / ${String(posts.length).padStart(2, "0")}</span>
-        </figure>
+        ${index === 0 ? weddingCarouselMarkup() : standardMediaMarkup(post, index, number)}
 
         <div class="post-stream__actions">
           <div>
@@ -97,7 +149,7 @@ function renderStream() {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.8-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5Z"/></svg>
             </button>
             <button class="icon-button" type="button" data-stream-share="${index}" aria-label="${number}번째 게시물 공유">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 2.2 2.7 9.1c-.8.3-.8 1.4 0 1.7l7.4 2.7 2.7 7.4c.3.8 1.4.8 1.7 0l6.9-19.1c.1-.5-.3-.8-.6-.7Z"/><path d="m10.1 13.6 4.2-4.2"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" stroke-linecap="round" d="M21.2 2.3c.6-.2 1.1.3.9.9l-6 17.2c-.2.6-1 .7-1.4.1l-3.3-6-6-3.3c-.6-.4-.5-1.2.1-1.4L21.2 2.3Z"/><path stroke-linecap="round" d="m10.4 14.2 10.9-11.2"/></svg>
             </button>
           </div>
           <button class="icon-button post-stream__save" type="button" data-stream-save="${index}" aria-label="게시물 저장" aria-pressed="false">
@@ -107,7 +159,7 @@ function renderStream() {
 
         <div class="post-stream__copy">
           <div class="post-stream__likes"><strong data-like-count="${index}">${(post.likes + (liked ? 1 : 0)).toLocaleString("ko-KR")}</strong>명이 좋아합니다</div>
-          <p class="post-stream__caption"><a href="./feed.html">junho.chaebeen</a>${escapeHtml(post.caption)}</p>
+          <p class="post-stream__caption"><a href="./index.html">junho.chaebeen</a>${escapeHtml(caption)}</p>
           <div class="post-stream__tags"><span>#준호채빈</span><span>#그램퍼즐</span><span>#20270327</span></div>
           <button class="post-stream__memo" type="button" data-stream-message>
             <span>축하 메모 남기기</span>
@@ -164,7 +216,21 @@ function updateActivePost() {
 }
 
 function returnToAccountFeed() {
-  window.location.assign("./feed.html");
+  window.location.assign("./index.html");
+}
+
+function setCarouselIndex(carousel, index) {
+  const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
+  if (!slides.length) return;
+  const nextIndex = Math.min(slides.length - 1, Math.max(0, index));
+  slides.forEach((slide, slideIndex) => {
+    slide.classList.toggle("is-active", slideIndex === nextIndex);
+  });
+  carousel.querySelectorAll("[data-carousel-dot]").forEach((dot, dotIndex) => {
+    dot.classList.toggle("is-active", dotIndex === nextIndex);
+    dot.setAttribute("aria-current", String(dotIndex === nextIndex));
+  });
+  carousel.querySelector("[data-carousel-status]").textContent = `${nextIndex + 1} / ${slides.length}`;
 }
 
 document.querySelector("#postBackButton").addEventListener("click", returnToAccountFeed);
@@ -188,7 +254,7 @@ stream.addEventListener("click", (event) => {
     return;
   }
 
-  if (event.target.closest('a[href="./feed.html"]')) {
+  if (event.target.closest('a[href="./index.html"]')) {
     event.preventDefault();
     returnToAccountFeed();
     return;
@@ -196,6 +262,20 @@ stream.addEventListener("click", (event) => {
 
   const button = event.target.closest("button");
   if (!button) return;
+
+  if (button.matches("[data-carousel-move]")) {
+    const carousel = button.closest("[data-carousel]");
+    const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
+    const current = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
+    setCarouselIndex(carousel, current + Number(button.dataset.carouselMove));
+    return;
+  }
+
+  if (button.matches("[data-carousel-dot]")) {
+    const carousel = button.closest("[data-carousel]");
+    setCarouselIndex(carousel, Number(button.dataset.carouselDot));
+    return;
+  }
 
   if (button.matches("[data-stream-share]")) {
     sharePost(Number(button.dataset.streamShare) + 1);
@@ -229,6 +309,73 @@ stream.addEventListener("click", (event) => {
   }
 });
 
+function getPointerDistance(points) {
+  const [first, second] = [...points.values()];
+  return Math.hypot(second.x - first.x, second.y - first.y);
+}
+
+stream.addEventListener("pointerdown", (event) => {
+  const media = event.target.closest(".post-stream__media");
+  if (!media) return;
+
+  let state = zoomStates.get(media);
+  if (!state) {
+    state = { pointers: new Map(), startDistance: 0, startScale: 1, scale: 1 };
+    zoomStates.set(media, state);
+  }
+
+  state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (state.pointers.size === 2) {
+    state.startDistance = getPointerDistance(state.pointers);
+    state.startScale = state.scale;
+    media.classList.add("is-pinching");
+    for (const pointerId of state.pointers.keys()) {
+      try {
+        media.setPointerCapture(pointerId);
+      } catch {
+        // The pointer may already be captured by the browser.
+      }
+    }
+  }
+}, { passive: false });
+
+stream.addEventListener("pointermove", (event) => {
+  const media = event.target.closest(".post-stream__media");
+  if (!media) return;
+  const state = zoomStates.get(media);
+  if (!state || !state.pointers.has(event.pointerId)) return;
+
+  state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (state.pointers.size < 2 || state.startDistance <= 0) return;
+
+  event.preventDefault();
+  const distance = getPointerDistance(state.pointers);
+  state.scale = Math.min(4, Math.max(1, state.startScale * (distance / state.startDistance)));
+  media.querySelector("img").style.transform = `scale(${state.scale})`;
+}, { passive: false });
+
+function finishPinch(event) {
+  const media = event.target.closest(".post-stream__media");
+  if (!media) return;
+  const state = zoomStates.get(media);
+  if (!state) return;
+
+  state.pointers.delete(event.pointerId);
+  if (state.pointers.size >= 2) return;
+
+  state.scale = 1;
+  state.startDistance = 0;
+  state.startScale = 1;
+  media.classList.remove("is-pinching");
+  media.querySelector("img").style.transform = "scale(1)";
+}
+
+stream.addEventListener("pointerup", finishPinch);
+stream.addEventListener("pointercancel", finishPinch);
+
+document.addEventListener("gesturestart", (event) => event.preventDefault(), { passive: false });
+document.addEventListener("gesturechange", (event) => event.preventDefault(), { passive: false });
+
 window.addEventListener("scroll", () => {
   if (scrollFrame !== null) return;
   scrollFrame = window.requestAnimationFrame(updateActivePost);
@@ -256,3 +403,4 @@ async function initializePostStream() {
 }
 
 initializePostStream();
+

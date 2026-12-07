@@ -2,6 +2,10 @@ const MAP_URL = "https://map.naver.com/p/search/%EB%8D%94%EC%97%90%EC%8A%A4%EB%B
 
 const basePosts = window.WEDDING_POSTS;
 let posts = [];
+const puzzleThumbs = Array.from(
+  { length: 12 },
+  (_, index) => `./images/puzzle/hello3-${String(index + 1).padStart(2, "0")}.jpg`
+);
 
 const grid = document.querySelector("#accountFeedGrid");
 const toast = document.querySelector("#feedToast");
@@ -16,34 +20,28 @@ function showToast(message) {
 
 function openPost(index) {
   sessionStorage.setItem("post-feed-origin", "true");
-  window.location.assign(`./post.html?tile=${index + 1}`);
+  const total = posts.length || 11;
+  const postNumber = Math.min(total, index + 1);
+  window.location.assign(`./post.html?tile=${postNumber}`);
 }
 
 function renderGrid() {
   grid.replaceChildren();
-  posts.forEach((post, index) => {
+  puzzleThumbs.forEach((imageSource, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "feed-puzzle__tile";
     button.setAttribute("aria-label", `${index + 1}번째 피드 게시물 보기`);
 
-    if (post.design) {
-      button.classList.add("feed-puzzle__tile--design");
-      const design = document.createElement("span");
-      design.innerHTML = "<small>SAVE THE DATE</small><strong>J <i>&amp;</i> C</strong><em>2027. 03. 27</em>";
-      button.append(design);
-    } else {
-      const image = document.createElement("img");
-      image.src = post.thumb || post.image;
-      image.alt = post.caption;
-      image.loading = "lazy";
-      image.style.cssText = window.WeddingAdminStore.imageStyle(post.edit);
-      button.append(image);
-    }
+    const image = document.createElement("img");
+    image.src = imageSource;
+    image.alt = `퍼즐 웨딩사진 ${index + 1}번`;
+    image.loading = "lazy";
+    button.append(image);
 
     const meta = document.createElement("span");
     meta.className = "feed-puzzle__meta";
-    meta.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6c-2.2-2.2-5.8-2.2-8 0L12 5.4l-.8-.8a5.7 5.7 0 0 0-8 8L12 21l8.8-8.4a5.7 5.7 0 0 0 0-8Z"/></svg><b>${post.likes}</b>`;
+    meta.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6c-2.2-2.2-5.8-2.2-8 0L12 5.4l-.8-.8a5.7 5.7 0 0 0-8 8L12 21l8.8-8.4a5.7 5.7 0 0 0 0-8Z"/></svg><b>${168 + ((index * 17) % 73)}</b>`;
     button.append(meta);
     button.addEventListener("click", () => openPost(index));
     grid.append(button);
@@ -72,15 +70,22 @@ async function shareFeed() {
   }
 }
 
-document.querySelector("#feedBackButton").addEventListener("click", () => {
-  window.location.assign("./index.html");
+const homeNavButton = document.querySelector("#feedHomeButton");
+const accountNavButton = document.querySelector("#feedAccountButton");
+
+function activateBottomNav(button) {
+  document.querySelectorAll(".bottom-nav__item").forEach((item) => {
+    item.classList.toggle("bottom-nav__item--active", item === button);
+  });
+}
+
+homeNavButton.addEventListener("click", () => {
+  activateBottomNav(homeNavButton);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-document.querySelector("#feedHomeButton").addEventListener("click", () => {
-  window.location.assign("./index.html#top");
-});
-
-document.querySelector("#feedAccountButton").addEventListener("click", () => {
+accountNavButton.addEventListener("click", () => {
+  activateBottomNav(accountNavButton);
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
@@ -107,11 +112,11 @@ document.querySelector("#feedMoreButton").addEventListener("click", () => {
 document.querySelectorAll("[data-navigate]").forEach((button) => {
   button.addEventListener("click", () => {
     if (button.dataset.navigate === "story") {
-      window.location.assign("./index.html?story=1");
+      window.location.assign("./invitation.html?story=1");
       return;
     }
     const target = button.dataset.navigate === "calendar" ? "top" : "details";
-    window.location.assign(`./index.html#${target}`);
+    window.location.assign(`./invitation.html#${target}`);
   });
 });
 
@@ -149,6 +154,8 @@ async function initializeFeed() {
   } catch {
     posts = basePosts;
   }
+  const postCount = document.querySelector("[data-feed-post-count]");
+  if (postCount) postCount.textContent = String(posts.length);
   renderGrid();
 }
 

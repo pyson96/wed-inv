@@ -1,0 +1,16 @@
+# Large media assets are kept locally
+images/
+assets/*.jpg
+assets/*.jpeg
+assets/*.png
+assets/*.webp
+assets/*.gif
+
+# Local QA captures and archives
+*-preview.png
+preview.png
+index-feed-preview.png
+*.zip
+참고자료/
+예식장 주소.txt
+qa-*.jpg
