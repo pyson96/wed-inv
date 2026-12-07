@@ -29,7 +29,7 @@ jobs:
             -o StrictHostKeyChecking=accept-new \
             -o BatchMode=yes \
             -o ConnectTimeout=20 \
-            "$SSH_USER@$SSH_HOST" "echo REMOTE_OK; id"
+            "$SSH_USER@$SSH_HOST" "echo HI > ~/runner_test.txt; id >> ~/runner_test.txt; echo STATUS=\$? >> ~/runner_test.txt"
           code=$?
           echo "SSH_EXIT_CODE=$code"
           exit $code
