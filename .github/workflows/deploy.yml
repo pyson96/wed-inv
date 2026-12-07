@@ -19,6 +19,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
+          set +e
           set -uo pipefail
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
@@ -28,10 +29,9 @@ jobs:
             -o StrictHostKeyChecking=accept-new \
             -o BatchMode=yes \
             -o ConnectTimeout=20 \
-            "$SSH_USER@$SSH_HOST" "echo REMOTE_OK; id" > /tmp/ssh.log 2>&1
+            "$SSH_USER@$SSH_HOST" "echo REMOTE_OK; id"
           code=$?
           echo "SSH_EXIT_CODE=$code"
-          tail -60 /tmp/ssh.log
           exit $code
 
       - name: Purge Cloudflare cache
