@@ -160,7 +160,7 @@ function renderStream() {
         <div class="post-stream__copy">
           <div class="post-stream__likes"><strong data-like-count="${index}">${(post.likes + (liked ? 1 : 0)).toLocaleString("ko-KR")}</strong>명이 좋아합니다</div>
           <p class="post-stream__caption"><a href="./index.html">junho.chaebeen</a>${escapeHtml(caption)}</p>
-          <div class="post-stream__tags"><span>#준호채빈</span><span>#그램퍼즐</span><span>#20270327</span></div>
+          <div class="post-stream__tags"><span>#준호채빈</span><span>#더에스비웨딩홀</span><span>#20270327</span></div>
           <button class="post-stream__memo" type="button" data-stream-message>
             <span>축하 메모 남기기</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
