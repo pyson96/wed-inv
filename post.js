@@ -95,13 +95,13 @@ function weddingCarouselMarkup() {
           const { mediaRatio, orientation } = mediaInfo(slide, index);
           return `
             <figure class="post-stream__media post-stream__carousel-slide is-${orientation} ${index === 0 ? "is-active" : ""}" data-carousel-slide style="--media-ratio: ${escapeHtml(mediaRatio)}">
-              <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" loading="${index === 0 ? "eager" : "lazy"}" style="${escapeHtml(window.WeddingAdminStore.imageStyle(slide.edit))}">
+              <img src="${escapeHtml(slide.image)}" alt="${escapeHtml(slide.alt)}" loading="${index === 0 ? "eager" : "lazy"}" draggable="false" style="${escapeHtml(window.WeddingAdminStore.imageStyle(slide.edit))}">
             </figure>
           `;
         }).join("")}
       </div>
       <span class="post-stream__carousel-status" data-carousel-status>1 / ${slides.length}</span>
-      <button class="post-stream__carousel-arrow post-stream__carousel-arrow--prev" type="button" data-carousel-move="-1" aria-label="이전 사진">
+      <button class="post-stream__carousel-arrow post-stream__carousel-arrow--prev" type="button" data-carousel-move="-1" aria-label="이전 사진" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <button class="post-stream__carousel-arrow post-stream__carousel-arrow--next" type="button" data-carousel-move="1" aria-label="다음 사진">
@@ -231,6 +231,10 @@ function setCarouselIndex(carousel, index) {
     dot.setAttribute("aria-current", String(dotIndex === nextIndex));
   });
   carousel.querySelector("[data-carousel-status]").textContent = `${nextIndex + 1} / ${slides.length}`;
+  const prevButton = carousel.querySelector('[data-carousel-move="-1"]');
+  const nextButton = carousel.querySelector('[data-carousel-move="1"]');
+  if (prevButton) prevButton.hidden = nextIndex === 0;
+  if (nextButton) nextButton.hidden = nextIndex === slides.length - 1;
 }
 
 document.querySelector("#postBackButton").addEventListener("click", returnToAccountFeed);
@@ -372,6 +376,40 @@ function finishPinch(event) {
 
 stream.addEventListener("pointerup", finishPinch);
 stream.addEventListener("pointercancel", finishPinch);
+
+let carouselSwipe = null;
+
+stream.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary) {
+    carouselSwipe = null;
+    return;
+  }
+  const carousel = event.target.closest("[data-carousel]");
+  if (!carousel || event.target.closest("button")) return;
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  carouselSwipe = {
+    carousel,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY
+  };
+});
+
+stream.addEventListener("pointerup", (event) => {
+  if (!carouselSwipe || carouselSwipe.pointerId !== event.pointerId) return;
+  const { carousel, startX, startY } = carouselSwipe;
+  carouselSwipe = null;
+  const dx = event.clientX - startX;
+  const dy = event.clientY - startY;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+  const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
+  const current = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
+  setCarouselIndex(carousel, current + (dx < 0 ? 1 : -1));
+});
+
+stream.addEventListener("pointercancel", () => {
+  carouselSwipe = null;
+});
 
 document.addEventListener("gesturestart", (event) => event.preventDefault(), { passive: false });
 document.addEventListener("gesturechange", (event) => event.preventDefault(), { passive: false });

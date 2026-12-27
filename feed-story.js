@@ -1,6 +1,6 @@
 const feedStories = [
   {
-    image: "./images/slide_2%202.JPG",
+    image: "./images/story-couple.jpg",
     time: "오늘",
     small: "WE'RE GETTING MARRIED",
     title: "우리, 결혼합니다",
@@ -8,7 +8,7 @@ const feedStories = [
     date: "2027. 03. 27 · SAT · 11 AM"
   },
   {
-    image: "./images/slide_0%203.JPG",
+    image: "./images/info-date.png",
     time: "결혼식 날짜",
     small: "THE WEDDING DAY",
     title: "2027. 03. 27.",
@@ -16,7 +16,7 @@ const feedStories = [
     date: "SATURDAY, 11:00 AM"
   },
   {
-    image: "./images/slide_0%202.JPG",
+    image: "./assets/hero.jpg",
     time: "예식 안내",
     small: "CEREMONY",
     title: "AM 11:00",
@@ -32,7 +32,7 @@ const feedStories = [
     date: "BORAMAE PARK · SEOUL"
   },
   {
-    image: "./assets/venue-01.jpg",
+    image: "./images/50cm.png",
     time: "장소 안내",
     small: "LOCATION",
     title: "보라매공원 옆",
@@ -40,7 +40,7 @@ const feedStories = [
     date: "SEOUL · BORAMAE"
   },
   {
-    image: "./images/slide_0%209.JPG",
+    image: "./images/info-invite.png",
     time: "우리의 초대",
     small: "WITH LOVE",
     title: "함께해 주세요",
@@ -74,7 +74,7 @@ function ensureFeedStoryDialog() {
           </button>
         </div>
       </div>
-      <img class="story-viewer__image" id="storyImage" src="./images/slide_2%202.JPG" alt="웨딩 스토리 사진">
+      <img class="story-viewer__image" id="storyImage" src="./images/story-couple.jpg" alt="웨딩 스토리 사진">
       <div class="story-viewer__shade"></div>
       <div class="story-viewer__content" id="storyContent"></div>
       <button class="story-viewer__reply" type="button" data-story-message>메시지 보내기...</button>
