@@ -231,6 +231,8 @@ function setCarouselIndex(carousel, index) {
     dot.setAttribute("aria-current", String(dotIndex === nextIndex));
   });
   carousel.querySelector("[data-carousel-status]").textContent = `${nextIndex + 1} / ${slides.length}`;
+  const track = carousel.querySelector(".post-stream__carousel-slides");
+  if (track) track.style.transform = `translateX(-${nextIndex * 100}%)`;
   const prevButton = carousel.querySelector('[data-carousel-move="-1"]');
   const nextButton = carousel.querySelector('[data-carousel-move="1"]');
   if (prevButton) prevButton.hidden = nextIndex === 0;
@@ -379,6 +381,21 @@ stream.addEventListener("pointercancel", finishPinch);
 
 let carouselSwipe = null;
 
+function getCarouselIndex(carousel) {
+  const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
+  return Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
+}
+
+function setCarouselDrag(carousel, offsetX) {
+  const track = carousel.querySelector(".post-stream__carousel-slides");
+  if (!track) return;
+  const slides = carousel.querySelectorAll("[data-carousel-slide]");
+  const current = getCarouselIndex(carousel);
+  let dx = offsetX;
+  if ((current === 0 && dx > 0) || (current === slides.length - 1 && dx < 0)) dx *= 0.35;
+  track.style.transform = `translateX(calc(-${current * 100}% + ${dx}px))`;
+}
+
 stream.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary) {
     carouselSwipe = null;
@@ -391,23 +408,42 @@ stream.addEventListener("pointerdown", (event) => {
     carousel,
     pointerId: event.pointerId,
     startX: event.clientX,
-    startY: event.clientY
+    startY: event.clientY,
+    dragging: false
   };
+  carousel.querySelector(".post-stream__carousel-slides")?.classList.add("is-dragging");
+});
+
+stream.addEventListener("pointermove", (event) => {
+  if (!carouselSwipe || carouselSwipe.pointerId !== event.pointerId) return;
+  const dx = event.clientX - carouselSwipe.startX;
+  const dy = event.clientY - carouselSwipe.startY;
+  if (!carouselSwipe.dragging) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+    carouselSwipe.dragging = true;
+  }
+  setCarouselDrag(carouselSwipe.carousel, dx);
 });
 
 stream.addEventListener("pointerup", (event) => {
   if (!carouselSwipe || carouselSwipe.pointerId !== event.pointerId) return;
-  const { carousel, startX, startY } = carouselSwipe;
+  const { carousel, startX, startY, dragging } = carouselSwipe;
   carouselSwipe = null;
+  carousel.querySelector(".post-stream__carousel-slides")?.classList.remove("is-dragging");
   const dx = event.clientX - startX;
   const dy = event.clientY - startY;
-  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
-  const slides = [...carousel.querySelectorAll("[data-carousel-slide]")];
-  const current = Math.max(0, slides.findIndex((slide) => slide.classList.contains("is-active")));
-  setCarouselIndex(carousel, current + (dx < 0 ? 1 : -1));
+  if (!dragging) return;
+  const current = getCarouselIndex(carousel);
+  const shouldMove = Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy);
+  setCarouselIndex(carousel, current + (shouldMove ? (dx < 0 ? 1 : -1) : 0));
 });
 
 stream.addEventListener("pointercancel", () => {
+  const carousel = carouselSwipe?.carousel;
+  if (carousel) {
+    carousel.querySelector(".post-stream__carousel-slides")?.classList.remove("is-dragging");
+    setCarouselIndex(carousel, getCarouselIndex(carousel));
+  }
   carouselSwipe = null;
 });
 
