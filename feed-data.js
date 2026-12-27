@@ -83,7 +83,7 @@ window.WEDDING_POSTS = Object.freeze([
   {
     "thumb": "./images/10.jpg",
     "image": "./images/10.jpg",
-    "caption": "AirDrop!",
+    "caption": "블랙핑크, 시민",
     "likes": 221,
     "comments": 12,
     "time": "2027년 3월 27일",
