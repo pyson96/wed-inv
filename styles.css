@@ -2512,6 +2512,7 @@ dialog::backdrop {
   left: 1.5rem;
   color: white;
   text-align: center;
+  pointer-events: none;
 }
 
 .story-viewer__content.is-info-card {
@@ -2610,6 +2611,7 @@ dialog::backdrop {
   display: flex;
   gap: .8rem;
   color: white;
+  pointer-events: none;
 }
 
 .story-viewer__reactions svg {
