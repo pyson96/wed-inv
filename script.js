@@ -74,52 +74,20 @@ const state = {
 
 const stories = [
   {
-    image: "./images/story-couple.jpg",
+    image: "./assets/hero.jpg",
     time: "오늘",
     small: "WE'RE GETTING MARRIED",
     title: "우리, 결혼합니다",
-    text: "서로의 가장 좋은 계절이 되어<br>같은 방향으로 걷기로 했습니다.",
+    text: "서로의 가장 좋은 계절이 되어<br>같은 방향으로 걷기로 했습니다.<br>우리의 첫날을 빛내 주실<br>소중한 분들을 초대합니다.",
     date: "2027. 03. 27 · SAT · 11 AM"
   },
   {
-    image: "./images/info-date.png",
-    time: "결혼식 날짜",
-    small: "THE WEDDING DAY",
-    title: "2027. 03. 27.",
-    text: "토요일 오전 11시<br>소중한 걸음으로 함께해 주세요.",
-    date: "SATURDAY, 11:00 AM"
-  },
-  {
-    image: "./assets/hero.jpg",
-    time: "예식 안내",
-    small: "CEREMONY",
-    title: "AM 11:00",
-    text: "예식은 더에스비 웨딩홀 3층에서<br>오전 11시에 시작됩니다.",
-    date: "PLEASE ARRIVE 20 MIN EARLY"
-  },
-  {
     image: "./assets/couple-02.jpg",
-    time: "오시는 길",
-    small: "THE VENUE",
+    time: "예식 안내",
+    small: "THE WEDDING DAY",
     title: "더에스비 웨딩홀",
-    text: "서울 동작구 보라매로5길 15<br>전문건설회관 3층",
-    date: "BORAMAE PARK · SEOUL"
-  },
-  {
-    image: "./assets/venue-01.jpg",
-    time: "장소 안내",
-    small: "LOCATION",
-    title: "보라매공원 옆",
-    text: "지도 버튼을 눌러 정확한 위치를<br>확인하실 수 있어요.",
-    date: "SEOUL · BORAMAE"
-  },
-  {
-    image: "./images/info-invite.png",
-    time: "우리의 초대",
-    small: "WITH LOVE",
-    title: "함께해 주세요",
-    text: "우리의 첫날을 빛내 주실<br>소중한 분들을 초대합니다.",
-    date: "JUNHO & CHAEBEEN · 2027"
+    text: "2027년 3월 27일 토요일 오전 11시<br>더에스비 웨딩홀 3층에서 시작됩니다.<br>서울 동작구 보라매로5길 15<br>전문건설회관 · 보라매공원 옆",
+    date: "PLEASE ARRIVE 20 MIN EARLY"
   }
 ];
 
