@@ -11,7 +11,7 @@ window.WEDDING_POSTS = Object.freeze([
   {
     "thumb": "./images/2.jpg",
     "image": "./images/2.jpg",
-    "caption": "Good Idea!",
+    "caption": "Good idea!",
     "likes": 203,
     "comments": 17,
     "time": "2027년 3월 27일",
@@ -56,7 +56,7 @@ window.WEDDING_POSTS = Object.freeze([
   {
     "thumb": "./images/7.jpg",
     "image": "./images/7.jpg",
-    "caption": "Best Of 2026",
+    "caption": "Best of 2026",
     "likes": 229,
     "comments": 16,
     "time": "2027년 3월 27일",
